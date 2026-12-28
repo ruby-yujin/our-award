@@ -1,3 +1,4 @@
+import { LegalFooter } from "@/components/legal/legal-footer";
 import { Brand } from "@/components/ui/brand";
 import { KakaoButton } from "@/features/auth/kakao-button";
 import { getPublicSupabaseEnv } from "@/lib/supabase/env";
@@ -13,7 +14,8 @@ export default async function Login({searchParams}: {searchParams: Promise<{erro
     if (user) redirect("/home");
   }
   const {error} = await searchParams;
-  return <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pb-8 pt-18">
+  return <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pb-8 pt-18">
+    <main className="flex flex-1 flex-col">
     <div className="flex flex-1 flex-col items-center justify-center pb-12">
       <p className="mb-9 text-xs tracking-[.25em] text-gold">THE ANNUAL CEREMONY</p>
       <Brand/>
@@ -24,6 +26,7 @@ export default async function Login({searchParams}: {searchParams: Promise<{erro
     <KakaoButton configured={configured}/>
     {configured && process.env.NODE_ENV==="development" && process.env.ENABLE_DEV_LOGIN==="true" && <section className="mt-5 rounded-xl border border-border bg-panel p-4"><p className="mb-3 text-xs text-muted">개발 전용 · 테스트 계정 로그인</p><form action={devLogin} className="grid grid-cols-2 gap-2"><button name="role" value="master" className="min-h-12 rounded-lg border border-gold text-sm text-champagne">MASTER</button><button name="role" value="partner" className="min-h-12 rounded-lg border border-border text-sm text-muted">TEST PARTNER</button></form></section>}
     {process.env.NODE_ENV === "development" && <Link href="/preview" className="mt-4 block rounded-xl border border-border py-3 text-center text-sm text-champagne">UI 미리보기 (샘플 데이터)</Link>}
-    <p className="mt-5 text-center text-xs leading-relaxed text-muted">개발용 초기 화면 · 이용약관 및 개인정보처리방침은 정식 출시 전 적용합니다.</p>
-  </main>;
+    </main>
+    <LegalFooter/>
+  </div>;
 }
