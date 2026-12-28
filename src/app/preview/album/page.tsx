@@ -1,0 +1,2 @@
+import { Images } from "lucide-react";
+export default function Page() {return <section><h1 className="text-3xl font-bold">추억 앨범</h1><p className="mt-2 text-sm text-muted">두 사람의 사진을 한 곳에 기록해요.</p><div className="mt-8 rounded-2xl border border-dashed border-border p-12 text-center text-muted"><Images className="mx-auto mb-4 text-gold" size={44}/><p>사진을 담아갈 공간</p><p className="mt-2 text-xs">파일 선택 API는 후속 개발 예정</p></div></section>;}

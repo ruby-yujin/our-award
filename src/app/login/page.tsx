@@ -1,0 +1,27 @@
+import { Brand } from "@/components/ui/brand";
+import { KakaoButton } from "@/features/auth/kakao-button";
+import { getPublicSupabaseEnv } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+export default async function Login({searchParams}: {searchParams: Promise<{error?: string}>}) {
+  const configured = !!getPublicSupabaseEnv();
+  if (configured) {
+    const supabase = await createClient();
+    const {data: {user}}=await supabase.auth.getUser();
+    if (user) redirect("/home");
+  }
+  const {error} = await searchParams;
+  return <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pb-8 pt-18">
+    <div className="flex flex-1 flex-col items-center justify-center pb-12">
+      <p className="mb-9 text-xs tracking-[.25em] text-gold">THE ANNUAL CEREMONY</p>
+      <Brand/>
+      <p className="mt-9 text-center text-lg leading-relaxed text-ivory">한 해를 함께 돌아보고,<br/>서로에게 박수를 보내는 시간.</p>
+    </div>
+    {error && <p role="alert" className="mb-4 rounded-lg bg-panel p-3 text-sm text-danger">로그인에 실패했습니다. 다시 시도해 주세요.</p>}
+    {!configured && <p className="mb-4 rounded-lg border border-border bg-panel p-3 text-sm text-muted">개발 모드: .env.local에 Supabase 프로젝트 URL과 공개 키를 설정하면 로그인 버튼이 활성화됩니다.</p>}
+    <KakaoButton configured={configured}/>
+    {process.env.NODE_ENV === "development" && <Link href="/preview" className="mt-4 block rounded-xl border border-border py-3 text-center text-sm text-champagne">UI 미리보기 (샘플 데이터)</Link>}
+    <p className="mt-5 text-center text-xs leading-relaxed text-muted">개발용 초기 화면 · 이용약관 및 개인정보처리방침은 정식 출시 전 적용합니다.</p>
+  </main>;
+}
