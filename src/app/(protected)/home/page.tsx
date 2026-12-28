@@ -12,7 +12,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{error
   const [couple, members, events] = await Promise.all([
     db.from("couples").select("name,created_by").eq("id",coupleId).single(),
     db.from("couple_members").select("user_id,slot,profiles(nickname)").eq("couple_id",coupleId).order("slot"),
-    db.from("events").select("season_year,name,reveal_at").eq("couple_id",coupleId).order("season_year",{ascending:false}),
+    db.from("events").select("id,season_year,name,reveal_at").eq("couple_id",coupleId).order("season_year",{ascending:false}),
   ]);
   if (couple.error || members.error || events.error) throw new Error("우리 공간의 정보를 읽지 못했습니다.");
   const owner = couple.data.created_by === user.id;
@@ -44,7 +44,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{error
         <p className="text-xs tracking-widest text-gold">{event.season_year} · OUR AWARDS</p><h2 className="mt-2 text-2xl font-bold">{event.name}</h2>
         <p className="mt-2 text-sm text-muted">{new Intl.DateTimeFormat("ko-KR",{dateStyle:"full",timeStyle:"short",timeZone:"Asia/Seoul"}).format(new Date(event.reveal_at))}</p>
         <p className="mt-4 flex items-center gap-2 text-sm text-gold"><LockKeyhole size={16}/>{revealed?"공개 시각 도달":"공개 시각까지 답변 비공개"}</p>
-        <Link href="/awards" className="mt-4 inline-block text-sm font-medium text-champagne">시상식 준비하기 →</Link>
+        <Link href={`/awards?event=${event.id}`} className="mt-4 inline-block text-sm font-medium text-champagne">시상식 준비하기 →</Link>
       </section>;
     })}
   </AppShell>;
