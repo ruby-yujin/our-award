@@ -59,5 +59,6 @@ export async function saveAward(_:AwardFormState,form:FormData):Promise<AwardFor
   if(result.error) return {error:awardError(result.error.message,result.error.code)};
   revalidatePath("/awards");
   revalidatePath("/home");
+  revalidatePath("/hall-of-fame");
   return {saved:intent==="submit"?"submitted":"draft",message:intent==="submit"?"제출 완료! 공개 시각 전까지 다시 수정할 수 있어요.":"임시 저장했어요."};
 }
