@@ -9,3 +9,10 @@ export async function sanitizeAwardImage(input:Buffer) {
   if(output.length>3*1024*1024)throw Error("IMAGE_SIZE");
   return output;
 }
+
+export async function createAwardThumbnail(input:Buffer,variant:"preview"|"thumb"){
+  const size=variant==="thumb"?256:640;
+  return sharp(input,{limitInputPixels:20_000_000,failOn:"error",animated:false})
+    .rotate().resize({width:size,height:size,fit:"inside",withoutEnlargement:true})
+    .webp({quality:variant==="thumb"?72:78}).toBuffer();
+}

@@ -1,11 +1,10 @@
 import { redirect } from "next/navigation";
 import { getPublicSupabaseEnv } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { getVerifiedUser } from "@/lib/supabase/verified-user";
 export const dynamic = "force-dynamic";
 export default async function ProtectedLayout({children}: {children:React.ReactNode}) {
   if (!getPublicSupabaseEnv()) redirect("/login");
-  const supabase=await createClient();
-  const {data:{user},error}=await supabase.auth.getUser();
-  if (error || !user) redirect("/login");
+  const {user}=await getVerifiedUser();
+  if (!user) redirect("/login");
   return children;
 }

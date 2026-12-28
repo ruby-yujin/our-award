@@ -1,14 +1,13 @@
 import { redirect } from "next/navigation";
 import { LegalFooter } from "@/components/legal/legal-footer";
 import { Brand } from "@/components/ui/brand";
-import { createClient } from "@/lib/supabase/server";
+import { getVerifiedUser } from "@/lib/supabase/verified-user";
 import { ProfileForm, CoupleForms } from "@/features/couple/forms";
 import { signOut } from "@/features/couple/actions";
 
 export default async function Onboarding() {
-  const db = await createClient();
-  const {data:{user},error} = await db.auth.getUser();
-  if (error || !user) redirect("/login");
+  const {db,user} = await getVerifiedUser();
+  if (!user) redirect("/login");
   const [profile, membership] = await Promise.all([
     db.from("profiles").select("nickname").eq("user_id",user.id).maybeSingle(),
     db.from("couple_members").select("couple_id").eq("user_id",user.id).maybeSingle(),
