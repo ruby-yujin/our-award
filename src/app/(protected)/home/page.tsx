@@ -44,7 +44,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{error
         <p className="text-xs tracking-widest text-gold">{event.season_year} · OUR AWARDS</p><h2 className="mt-2 text-2xl font-bold">{event.name}</h2>
         <p className="mt-2 text-sm text-muted">{new Intl.DateTimeFormat("ko-KR",{dateStyle:"full",timeStyle:"short",timeZone:"Asia/Seoul"}).format(new Date(event.reveal_at))}</p>
         <p className="mt-4 flex items-center gap-2 text-sm text-gold"><LockKeyhole size={16}/>{revealed?"공개 시각 도달":"공개 시각까지 답변 비공개"}</p>
-        <Link href={`/awards?event=${event.id}`} className="mt-4 inline-block text-sm font-medium text-champagne">시상식 준비하기 →</Link>
+        <Link href={`/awards?event=${event.id}`} className="mt-4 inline-block text-sm font-medium text-champagne">시상식 준비하기 →</Link><Link href={`/hall-of-fame?event=${event.id}`} className="ml-4 inline-block text-sm font-medium text-champagne">상장 만들기 →</Link>
       </section>;
     })}
   </AppShell>;

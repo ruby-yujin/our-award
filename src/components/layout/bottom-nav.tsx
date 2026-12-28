@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, Trophy, Images, Flag } from "lucide-react";
-const tabs = [{href:"/home",label:"홈",Icon:House},{href:"/awards",label:"시상식",Icon:Trophy},{href:"/album",label:"추억 앨범",Icon:Images},{href:"/goals",label:"새해 목표",Icon:Flag}];
+import { House, Trophy, Award, Flag } from "lucide-react";
+const tabs = [{href:"/home",label:"홈",Icon:House},{href:"/awards",label:"시상식",Icon:Trophy},{href:"/hall-of-fame",label:"명예의 전당",Icon:Award},{href:"/goals",label:"새해 목표",Icon:Flag}];
 export function BottomNav({preview=false}: {preview?:boolean}) {
   const pathname=usePathname();
   return <nav aria-label="주요 메뉴" className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-panel pb-[env(safe-area-inset-bottom)]">
