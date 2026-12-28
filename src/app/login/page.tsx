@@ -4,6 +4,7 @@ import { getPublicSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { devLogin } from "@/features/auth/dev-login";
 export default async function Login({searchParams}: {searchParams: Promise<{error?: string}>}) {
   const configured = !!getPublicSupabaseEnv();
   if (configured) {
@@ -21,6 +22,7 @@ export default async function Login({searchParams}: {searchParams: Promise<{erro
     {error && <p role="alert" className="mb-4 rounded-lg bg-panel p-3 text-sm text-danger">로그인에 실패했습니다. 다시 시도해 주세요.</p>}
     {!configured && <p className="mb-4 rounded-lg border border-border bg-panel p-3 text-sm text-muted">개발 모드: .env.local에 Supabase 프로젝트 URL과 공개 키를 설정하면 로그인 버튼이 활성화됩니다.</p>}
     <KakaoButton configured={configured}/>
+    {configured && process.env.NODE_ENV==="development" && process.env.ENABLE_DEV_LOGIN==="true" && <section className="mt-5 rounded-xl border border-border bg-panel p-4"><p className="mb-3 text-xs text-muted">개발 전용 · 테스트 계정 로그인</p><form action={devLogin} className="grid grid-cols-2 gap-2"><button name="role" value="master" className="min-h-12 rounded-lg border border-gold text-sm text-champagne">MASTER</button><button name="role" value="partner" className="min-h-12 rounded-lg border border-border text-sm text-muted">TEST PARTNER</button></form></section>}
     {process.env.NODE_ENV === "development" && <Link href="/preview" className="mt-4 block rounded-xl border border-border py-3 text-center text-sm text-champagne">UI 미리보기 (샘플 데이터)</Link>}
     <p className="mt-5 text-center text-xs leading-relaxed text-muted">개발용 초기 화면 · 이용약관 및 개인정보처리방침은 정식 출시 전 적용합니다.</p>
   </main>;
