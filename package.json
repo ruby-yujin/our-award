@@ -1,6 +1,6 @@
 {
   "name": "our-awards",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "engines": {
@@ -13,31 +13,34 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:db",
+    "test:db": "node scripts/test-db.mjs"
   },
   "dependencies": {
-    "next": "16.5.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
+    "@hookform/resolvers": "^5",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
     "@tanstack/react-query": "^5",
-    "zustand": "^5",
-    "zod": "^4",
+    "lucide-react": "^0.468.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-hook-form": "^7",
-    "@hookform/resolvers": "^5",
-    "lucide-react": "^0.468.0"
+    "sharp": "0.35.6",
+    "zod": "^4",
+    "zustand": "^5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
-    "postcss": "^8",
-    "eslint": "^9",
-    "eslint-config-next": "16.5.3",
-    "typescript": "^5.9",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "postcss": "^8",
+    "tailwindcss": "^4",
+    "typescript": "^5.9",
     "vitest": "^3.2"
   }
 }
