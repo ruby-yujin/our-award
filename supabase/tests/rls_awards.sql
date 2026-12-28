@@ -34,6 +34,28 @@ select public.save_award_category((select val::uuid from p1 where key='event'),'
 select set_config('request.jwt.claim.sub','31000000-0000-0000-0000-000000000001',true);
 select public.save_award_category((select val::uuid from p1 where key='event'),'funny',(select val::jsonb from p1 where key='entries'),false);
 select pg_temp.assert_p1((select own_done=0 from public.event_progress((select val::uuid from p1 where key='event'))),'editing resets submitted to draft');
+-- Fixture owner stages sanitized image objects; authenticated users cannot insert them.
+reset role;
+insert into storage.objects(bucket_id,name)
+ select 'our-awards-media','award/'||val||'/31000000-0000-0000-0000-000000000002/41000000-0000-0000-0000-000000000001.webp' from p1 where key='event';
+insert into storage.objects(bucket_id,name)
+ select 'our-awards-media','award/'||val||'/31000000-0000-0000-0000-000000000002/41000000-0000-0000-0000-000000000002.webp' from p1 where key='event';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','31000000-0000-0000-0000-000000000002',true);
+select public.save_award_category((select val::uuid from p1 where key='event'),'gratitude',
+ jsonb_set((select val::jsonb from p1 where key='entries'),'{0}',jsonb_build_object('title','one','reason','r1','image_action','replace','image_path','award/'||(select val from p1 where key='event')||'/31000000-0000-0000-0000-000000000002/41000000-0000-0000-0000-000000000001.webp')),true);
+select pg_temp.assert_p1((select count(*)=1 from storage.objects where bucket_id='our-awards-media'),'own referenced photo readable, staging hidden');
+select public.save_award_category((select val::uuid from p1 where key='event'),'gratitude',
+ jsonb_set((select val::jsonb from p1 where key='entries'),'{0}',jsonb_build_object('title','one','reason','r1','image_action','replace','image_path','award/'||(select val from p1 where key='event')||'/31000000-0000-0000-0000-000000000002/41000000-0000-0000-0000-000000000002.webp')),true);
+select pg_temp.assert_p1((select count(*)=1 and min(name) like '%000002.webp' from storage.objects where bucket_id='our-awards-media'),'replaced image inaccessible');
+select set_config('request.jwt.claim.sub','31000000-0000-0000-0000-000000000001',true);
+select pg_temp.assert_p1((select count(*)=0 from storage.objects where bucket_id='our-awards-media'),'partner photo private before reveal');
+do $$ begin
+ begin perform public.save_award_category((select val::uuid from p1 where key='event'),'funny',jsonb_set((select val::jsonb from p1 where key='entries'),'{0,reason}',to_jsonb(repeat('a',101))),false);raise exception 'unexpected success';
+ exception when sqlstate '22023' then null; end;
+ begin perform public.save_award_category((select val::uuid from p1 where key='event'),'funny',jsonb_set((select val::jsonb from p1 where key='entries'),'{0}',jsonb_build_object('title','one','reason','r1','image_action','replace','image_path','award/'||(select val from p1 where key='event')||'/31000000-0000-0000-0000-000000000002/41000000-0000-0000-0000-000000000002.webp')),true);raise exception 'unexpected success';
+ exception when sqlstate '22023' then null; end;
+end $$;
 select set_config('request.jwt.claim.sub','31000000-0000-0000-0000-000000000003',true);
 do $$ begin
  begin perform public.save_award_category((select val::uuid from p1 where key='event'),'funny',(select val::jsonb from p1 where key='entries'),true);raise exception 'unexpected success';
@@ -46,6 +68,7 @@ update public.events set reveal_at=clock_timestamp()-interval '1 second',created
 alter table public.events enable trigger event_guard;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','31000000-0000-0000-0000-000000000001',true);
+select pg_temp.assert_p1((select count(*)=1 from storage.objects where bucket_id='our-awards-media'),'partner submitted photo visible after reveal');
 select pg_temp.assert_p1((select count(*)=3 from public.award_entries a join public.award_submissions s on a.submission_id=s.id where s.author_id<>'31000000-0000-0000-0000-000000000001'),'partner submitted entries visible after reveal');
 do $$ begin
  begin perform public.save_award_category((select val::uuid from p1 where key='event'),'funny',(select val::jsonb from p1 where key='entries'),true);raise exception 'unexpected success';
