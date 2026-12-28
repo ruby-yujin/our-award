@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { awardImageUrl,type ImageVariant } from "../../lib/media/image-variant";
 export const certificateCategories = [
   {key:"funny",title:"올해의 웃음상",english:"BEST COMEDY"},
   {key:"admiration",title:"올해의 비주얼상",english:"BEST VISUAL"},
@@ -25,6 +26,6 @@ export function currentSource(cert:Certificate,candidates:Candidate[]){
 export function validCertificate(cert:Certificate,candidates:Candidate[]){
   return cert.category_key==="special"||!!currentSource(cert,candidates);
 }
-export function imageUrl(entry?:Candidate){
-  return entry?.image_ready?"/api/award-image/"+entry.id+"?v="+encodeURIComponent(entry.updated_at):undefined;
+export function imageUrl(entry?:Candidate,variant:ImageVariant="original"){
+  return entry?.image_ready?awardImageUrl(entry.id,entry.updated_at,variant):undefined;
 }

@@ -1,17 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
+import { awardImageUrl } from "@/lib/media/image-variant";
 import { LockKeyhole, Trophy } from "lucide-react";
-import { requireMembership } from "@/features/couple/require-membership";
+import { requireCoupleContext } from "@/features/couple/require-membership";
 import { AppShell } from "@/components/layout/app-shell";
-import { createClient } from "@/lib/supabase/server";
 import { awardCategories } from "@/features/awards/categories";
 import { AwardForm } from "@/features/awards/award-form";
 
 export default async function Page({searchParams}:{searchParams:Promise<{event?:string}>}) {
-  const {user,coupleId}=await requireMembership();
-  const db=await createClient();
-  const {data:events,error}=await db.from("events").select("id,season_year,name,reveal_at").eq("couple_id",coupleId).order("season_year",{ascending:false});
-  if(error) throw new Error("시상식을 조회하지 못했습니다.");
+  const {user,db,events}=await requireCoupleContext();
   const selected=(await searchParams).event;
   const event=events.find(e=>e.id===selected)??events[0];
   if(!event)return <AppShell><h1 className="text-3xl font-bold">시상식</h1><div className="mt-6 rounded-2xl border border-border bg-panel p-5"><Trophy className="text-gold"/><p className="mt-3">먼저 커플을 연결하고 시상식을 만들어 주세요.</p><Link href="/home" className="mt-4 inline-block text-gold">홈으로 이동 →</Link></div></AppShell>;
@@ -36,9 +33,9 @@ export default async function Page({searchParams}:{searchParams:Promise<{event?:
     </section>
     {!revealed?<><h2 className="mt-7 mb-3 text-lg font-semibold">나의 TOP 3</h2><p className="mb-4 text-sm text-muted">각 부문의 세 가지 기억을 기록하세요. 임시저장 후 다시 작성할 수 있어요.</p><div className="space-y-3">{awardCategories.map(category=>{
       const submission=own.find(s=>s.category_key===category.key);
-      const entries=[1,2,3].map(rank=>{const entry=submission?.award_entries.find(e=>e.rank===rank);return {title:entry?.title??"",reason:entry?.reason??"",imageUrl:entry?.image_ready?`/api/award-image/${entry.id}?v=${encodeURIComponent(entry.updated_at)}`:undefined};});
+      const entries=[1,2,3].map(rank=>{const entry=submission?.award_entries.find(e=>e.rank===rank);return {title:entry?.title??"",reason:entry?.reason??"",imageUrl:entry?.image_ready?awardImageUrl(entry.id,entry.updated_at,"preview"):undefined};});
       return <AwardForm key={`${event.id}-${category.key}`} eventId={event.id} category={category.key} title={category.title} description={category.description} submitted={submission?.state==="submitted"} entries={entries}/>;
-    })}</div></>:<><h2 className="mt-7 mb-4 text-lg font-semibold">우리의 시상식 결과</h2><div className="space-y-4">{awardCategories.map(category=><section key={category.key} className="rounded-xl border border-border bg-panel p-5"><h3 className="font-semibold text-champagne">{category.title}</h3>{[{label:"나의 최종 답변",s:own.find(s=>s.category_key===category.key&&s.state==="submitted")},{label:"상대방 최종 답변",s:partner.find(s=>s.category_key===category.key)}].map(({label,s})=><div key={label} className="mt-4"><p className="text-xs font-semibold text-gold">{label}</p>{s?<ol className="mt-2 space-y-3">{[...s.award_entries].sort((a,b)=>a.rank-b.rank).map(e=><li key={e.rank}>{e.image_ready&&<Image src={`/api/award-image/${e.id}?v=${encodeURIComponent(e.updated_at)}`} alt={`TOP ${e.rank} 사진`} width={640} height={360} unoptimized className="mb-2 w-full rounded-lg object-contain"/>}<p className="font-medium">{e.rank}. {e.title}</p><p className="mt-1 break-words whitespace-pre-wrap text-sm text-muted">{e.reason}</p></li>)}</ol>:<p className="mt-2 text-sm text-muted">제출한 답변이 없습니다.</p>}</div>)}</section>)}</div></>}
+    })}</div></>:<><h2 className="mt-7 mb-4 text-lg font-semibold">우리의 시상식 결과</h2><div className="space-y-4">{awardCategories.map(category=><section key={category.key} className="rounded-xl border border-border bg-panel p-5"><h3 className="font-semibold text-champagne">{category.title}</h3>{[{label:"나의 최종 답변",s:own.find(s=>s.category_key===category.key&&s.state==="submitted")},{label:"상대방 최종 답변",s:partner.find(s=>s.category_key===category.key)}].map(({label,s})=><div key={label} className="mt-4"><p className="text-xs font-semibold text-gold">{label}</p>{s?<ol className="mt-2 space-y-3">{[...s.award_entries].sort((a,b)=>a.rank-b.rank).map(e=><li key={e.rank}>{e.image_ready&&<Image src={awardImageUrl(e.id,e.updated_at,"preview")} alt={`TOP ${e.rank} 사진`} width={640} height={360} loading="lazy" decoding="async" unoptimized className="mb-2 w-full rounded-lg object-contain"/>}<p className="font-medium">{e.rank}. {e.title}</p><p className="mt-1 break-words whitespace-pre-wrap text-sm text-muted">{e.reason}</p></li>)}</ol>:<p className="mt-2 text-sm text-muted">제출한 답변이 없습니다.</p>}</div>)}</section>)}</div></>}
     <Link href={`/hall-of-fame?event=${event.id}`} className="mt-5 block rounded-xl border border-gold p-3 text-center text-sm text-champagne">명예의 전당 · 상장 만들기 →</Link>
     <Link href={`/awards?event=${event.id}`} className="mt-5 inline-block text-sm text-muted">새로고침하여 공개 상태 확인</Link>
   </AppShell>;

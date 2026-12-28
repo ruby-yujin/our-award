@@ -3,6 +3,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { Award, Download, Trophy } from "lucide-react";
 import type { CertificateArt } from "./model";
+import { previewImageUrl } from "@/lib/media/image-variant";
 
 export function CertificatePreview({art}:{art:CertificateArt}){
   return <article className="relative overflow-hidden border border-gold bg-[#11100e] p-2 text-center shadow-lg">
@@ -13,7 +14,7 @@ export function CertificatePreview({art}:{art:CertificateArt}){
       <h3 className="w-full text-xl font-bold break-words text-champagne">{art.title}</h3>
       <p className="w-full text-lg font-semibold break-words text-ivory">{art.recipient}</p>
       {art.moment&&<p className="w-full text-sm break-words text-gold">수상작 · {art.moment}</p>}
-      {art.imageUrl&&<Image src={art.imageUrl} alt="최종 수상작 사진" width={640} height={360} unoptimized className="max-h-44 w-full rounded-sm object-contain"/>}
+      {art.imageUrl&&<Image src={previewImageUrl(art.imageUrl,"preview")} alt="최종 수상작 사진" width={640} height={360} loading="lazy" decoding="async" unoptimized className="max-h-44 w-full rounded-sm object-contain"/>}
       <div className="h-px w-3/4 bg-border"/>
       <p className="w-full text-sm leading-relaxed break-words whitespace-pre-wrap text-ivory">{art.message||"상장에 담을 마음을 적어 주세요."}</p>
       <p className="mt-2 text-xs text-muted">{art.date}</p>

@@ -2,15 +2,14 @@ import { LegalFooter } from "@/components/legal/legal-footer";
 import { Brand } from "@/components/ui/brand";
 import { KakaoButton } from "@/features/auth/kakao-button";
 import { getPublicSupabaseEnv } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { getVerifiedUser } from "@/lib/supabase/verified-user";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { devLogin } from "@/features/auth/dev-login";
 export default async function Login({searchParams}: {searchParams: Promise<{error?: string}>}) {
   const configured = !!getPublicSupabaseEnv();
   if (configured) {
-    const supabase = await createClient();
-    const {data: {user}}=await supabase.auth.getUser();
+    const {user}=await getVerifiedUser();
     if (user) redirect("/home");
   }
   const {error} = await searchParams;
