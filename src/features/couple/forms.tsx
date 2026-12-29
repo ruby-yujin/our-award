@@ -71,9 +71,9 @@ export function EventForm({year}: {year: number}) {
   return <form action={action} className="space-y-4">
     <label className="block text-sm">시상식 연도<input className={field} type="number" name="year" defaultValue={year} min={2026} max={2200} required/></label>
     <label className="block text-sm">시상식 이름<input className={field} name="name" defaultValue={`${year} OUR AWARDS`} required maxLength={80}/></label>
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
       <label className="block min-w-0 text-sm">공개 날짜<input className={field + " min-w-0"} type="date" name="date" defaultValue={`${year}-12-31`} required/></label>
-      <label className="block min-w-0 text-sm">공개 시간 (KST)<input className={field + " min-w-0"} type="time" name="time" defaultValue="22:00" required/></label>
+      <label className="block min-w-0 text-sm">공개 시간 (KST)<input className={field.replace("px-4", "px-2") + " min-w-0"} type="time" name="time" defaultValue="22:00" required/></label>
     </div>
     <label className="flex items-start gap-3 text-sm leading-relaxed text-muted"><input type="checkbox" name="confirm" required className="mt-1 size-5 accent-gold"/> 공개 일시는 생성 후 변경할 수 없음을 확인합니다.</label>
     <ErrorText state={state}/><button className={primary} disabled={pending}>{pending ? "생성 중…" : "시상식 만들기"}</button>
