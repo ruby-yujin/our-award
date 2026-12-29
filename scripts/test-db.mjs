@@ -28,5 +28,7 @@ try {
  console.log('PASS P2 certificate writes, revision and reveal policy assertions');
  await db.exec(fs.readFileSync(root+'/supabase/tests/rls_goals_letters.sql','utf8'));
  console.log('PASS P3 goals and letter reveal policy assertions');
+ await db.exec(fs.readFileSync(root+'/supabase/tests/rls_new_year_awards.sql','utf8'));
+ console.log('PASS new year award record, image and reveal RLS assertions');
 } catch(e){ console.error(e);process.exitCode=1; }
 finally{await db.close();}
