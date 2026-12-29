@@ -4,6 +4,7 @@ import { requireCoupleContext } from "@/features/couple/require-membership";
 import { AppShell } from "@/components/layout/app-shell";
 import { InviteForm, EventForm } from "@/features/couple/forms";
 import { signOut } from "@/features/couple/actions";
+import { FlipCountdown } from "@/features/event/flip-countdown";
 
 export default async function Page({searchParams}: {searchParams: Promise<{error?: string}>}) {
   const {user,couple,members,events}=await requireCoupleContext();
@@ -16,6 +17,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{error
   const requestTime = new Date();
   const year = Number(new Intl.DateTimeFormat("en",{year:"numeric",timeZone:"Asia/Seoul"}).format(requestTime));
   const current = events.find(e => e.season_year === year);
+  const countdownEvent=current??events[0];
   const {error} = await searchParams;
   return <AppShell>
     <div className="flex items-center justify-between"><h1 className="text-3xl font-bold">{couple.name}</h1><form action={signOut}><button className="text-xs text-muted underline">로그아웃</button></form></div>
@@ -27,6 +29,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{error
         {!ready&&<div className="flex-1 text-muted"><div className="mx-auto mb-2 grid size-12 place-items-center rounded-full border border-dashed border-muted">+</div><p className="text-sm">상대방</p></div>}
       </div>
     </section>
+    {ready&&countdownEvent&&<FlipCountdown key={countdownEvent.id+countdownEvent.reveal_at} revealAt={countdownEvent.reveal_at} initialNow={requestTime.getTime()}/>}
     {!ready && owner && <section className="mt-6 rounded-2xl border border-border bg-panel p-5"><h2 className="mb-2 text-lg font-bold">상대방 초대하기</h2><p className="mb-5 text-sm text-muted">상대방이 카카오로 로그인하고 코드를 입력하면 함께 할 수 있어요.</p><InviteForm/></section>}
     {ready && !current && owner && <section className="mt-6 rounded-2xl border border-border bg-panel p-5"><h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><Trophy size={20} className="text-gold"/>올해의 시상식 만들기</h2><EventForm year={year}/></section>}
     {ready && !current && !owner && <p className="mt-6 rounded-xl border border-border p-4 text-sm text-muted">공간을 만든 멤버가 시상식 일정을 정하면 준비를 시작할 수 있어요.</p>}

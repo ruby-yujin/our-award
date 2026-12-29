@@ -1,0 +1,52 @@
+.panel {
+  padding: 18px 14px 16px;
+  background: linear-gradient(145deg, #242019, #171512 75%);
+  border: 1px solid #655337;
+  box-shadow: inset 0 1px 0 #e6c78212, 0 10px 24px #0003;
+}
+.units {
+  margin-top: 15px;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: clamp(6px, 2.2vw, 12px);
+}
+.unit { min-width: 0; }
+.digits { display: flex; gap: 3px; justify-content: center; }
+.tile {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  max-width: 42px;
+  aspect-ratio: .72;
+  border-radius: 5px;
+  perspective: 250px;
+  isolation: isolate;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 5.5vw, 2.18rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #efd39b;
+  box-shadow: 0 4px 8px #0007;
+}
+.face {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to bottom,#40362b 0%,#2c261e 49.9%,#221e18 50%,#29231b 100%);
+  border: 1px solid #7c633e;
+  backface-visibility: hidden;
+}
+.animation { position: absolute; inset: 0; border-radius: inherit; }
+.oldBottom { clip-path: inset(50% 0 0 0); animation: hide-old .54s steps(1,end) forwards; }
+.flipTop { clip-path: inset(0 0 50% 0); transform-origin: center; animation: fold-top .54s ease-in forwards; }
+.flipBottom { clip-path: inset(50% 0 0 0); transform-origin: center; animation: fold-bottom .54s ease-out forwards; }
+.seam { position: absolute; inset: 50% 0 auto; height: 1px; background: #080705bb; box-shadow: 0 1px 0 #c9a35d20; pointer-events: none; }
+.label { margin-top: 8px; text-align: center; font-size: 11px; letter-spacing: .035em; color: var(--color-muted); }
+@keyframes fold-top { 0% {transform: rotateX(0)} 49% {transform: rotateX(-90deg)} 50%,100% {visibility:hidden;transform:rotateX(-90deg)} }
+@keyframes fold-bottom { 0%,49% {visibility:hidden;transform:rotateX(90deg)} 50% {visibility:visible;transform:rotateX(90deg)} 100% {visibility:visible;transform:rotateX(0)} }
+@keyframes hide-old { 0% {visibility:visible} 100% {visibility:hidden} }
+@media(prefers-reduced-motion:reduce) { .animation { display:none; } }
