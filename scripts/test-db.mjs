@@ -30,5 +30,7 @@ try {
  console.log('PASS P3 goals and letter reveal policy assertions');
  await db.exec(fs.readFileSync(root+'/supabase/tests/rls_new_year_awards.sql','utf8'));
  console.log('PASS new year award record, image and reveal RLS assertions');
+ await db.exec(fs.readFileSync(root+'/supabase/tests/rls_new_year_goal_photo.sql','utf8'));
+ console.log('PASS new year goal photo only, replacement and privacy assertions');
 } catch(e){ console.error(e);process.exitCode=1; }
 finally{await db.close();}

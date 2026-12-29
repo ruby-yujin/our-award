@@ -6,7 +6,7 @@ export type PhotoChange={kind:"keep"|"remove"}|{kind:"replace";file:File;preview
 const maxOriginal=10*1024*1024;
 const maxCompressed=900*1024;
 
-async function compress(file:File):Promise<{file:File;preview:string}>{
+export async function compressAwardPhoto(file:File):Promise<{file:File;preview:string}>{
   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>maxOriginal||!file.size)throw Error("JPG, PNG 또는 WebP 사진을 10MB 이하로 선택해 주세요.");
   const bitmap=await createImageBitmap(file);
   try{
@@ -33,7 +33,7 @@ export function PhotoInput({rank,label,existing,value,onChange,onBusy,disabled}:
   async function select(file?:File){
     if(!file)return;
     setBusy(true);onBusy(true);setError("");
-    try{const result=await compress(file);onChange({kind:"replace",...result});}
+    try{const result=await compressAwardPhoto(file);onChange({kind:"replace",...result});}
     catch(e){setError(e instanceof Error?e.message:"사진을 읽지 못했어요.");}
     finally{setBusy(false);onBusy(false);}
   }
