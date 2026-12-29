@@ -12,6 +12,6 @@ describe("new year award",()=>{
   it("accepts partial draft and does not expose a raw storage path",()=>{
     expect(newYearAwardInput.safeParse({...base,title:"",recipient:"",speech:"",intent:"draft"}).success).toBe(true);
     expect(newYearAwardImageUrl()).toBeUndefined();
-    expect(newYearAwardImageUrl({id:"a",author_id:"b",title:"t",recipient:"r",speech:"s",state:"draft",updated_at:"2026-12-29",image_path:"private/path"})).toBe("/api/new-year-award-image/a?v=2026-12-29");
+    expect(newYearAwardImageUrl({id:"a",updated_at:"2026-12-29",image_path:"private/path"})).toBe("/api/new-year-award-image/a?v=2026-12-29");
   });
 });
